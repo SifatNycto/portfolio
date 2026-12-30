@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-void: #05070a;
+  --color-surface: #0b0f17;
+  --color-surface-elevated: #0f1623;
+  --color-cyan-cyber: #00f0ff;
+  --color-violet-cyber: #7c3aed;
+  --color-emerald-cyber: #10b981;
+  --color-ink: #f1f5f9;
+  --color-ink-muted: #94a3b8;
+  --color-hairline: #1e293b;
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-void: #05070a;
+  --bg-surface: #0b0f17;
+  --accent-cyan: #00f0ff;
+  --accent-violet: #7c3aed;
+  --accent-emerald: #10b981;
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-hairline: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom cyber scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05070a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00f0ff;
+}
+
+::selection {
+  background: rgba(0, 240, 255, 0.22);
+  color: #f1f5f9;
+}
+
+/* Subtle dot-grid + faint CRT scanline texture */
+.cyber-grid-bg {
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(30, 41, 59, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.2) 1px, transparent 1px);
+  background-size: 28px 28px, 112px 112px, 112px 112px;
+  background-position: 0 0, -1px -1px, -1px -1px;
+}
+
+.cyber-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 240, 255, 0.018) 0px,
+    rgba(0, 240, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Hide default cursor only when custom desktop cursor is active */
+@media (pointer: fine) {
+  body.has-cyber-cursor,
+  body.has-cyber-cursor a,
+  body.has-cyber-cursor button,
+  body.has-cyber-cursor [role="button"],
+  body.has-cyber-cursor label,
+  body.has-cyber-cursor select,
+  body.has-cyber-cursor input,
+  body.has-cyber-cursor textarea {
+    cursor: none !important;
+  }
+}
+
+/* Infinite marquee for animated tech stack logos */
+@keyframes tech-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee {
+  animation: tech-marquee-scroll 26s linear infinite;
+}
+
+.tech-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle holographic shimmer keyframe */
+@keyframes holo-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.holo-sweep {
+  animation: holo-sweep 4.5s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.2s ease-in-out infinite;
+}
+
+/* Utility for crisp glass cards */
+.panel-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 15, 23, 0.92) 0%,
+    rgba(8, 11, 18, 0.88) 100%
+  );
+  border: 1px solid #1e293b;
+  backdrop-filter: blur(12px);
+}
+
+/* Focus rings for keyboard accessibility */
+:focus-visible {
+  outline: 1.5px solid #00f0ff;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
