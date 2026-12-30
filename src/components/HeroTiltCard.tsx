@@ -1,18 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 import { ShieldCheck, MapPin } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import { ParticlePortrait, type ParticleColorMode } from "./ParticlePortrait";
 
 export function HeroTiltCard() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
-
-  // Normalized -0.5 to 0.5 pointer values
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
+  const [portraitMode, setPortraitMode] = useState<ParticleColorMode>("color");
 
   // Specular spotlight coords in %
   const gx = useMotionValue(50);
@@ -24,10 +21,7 @@ export function HeroTiltCard() {
   const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 20, mass: 0.6 });
   const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 20, mass: 0.6 });
 
-  const layerX = useSpring(px, { stiffness: 180, damping: 22 });
-  const layerY = useSpring(py, { stiffness: 180, damping: 22 });
-
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(0, 240, 255, 0.24), rgba(124, 58, 237, 0.1) 34%, transparent 66%)`;
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(0, 240, 255, 0.2), rgba(124, 58, 237, 0.08) 34%, transparent 66%)`;
   const borderGlow = useMotionTemplate`radial-gradient(280px circle at ${gx}% ${gy}%, rgba(0, 240, 255, 0.65), transparent 70%)`;
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -42,19 +36,15 @@ export function HeroTiltCard() {
     const nx = relX - 0.5;
     const ny = relY - 0.5;
 
-    px.set(nx * 14);
-    py.set(ny * 14);
     gx.set(relX * 100);
     gy.set(relY * 100);
 
-    rawRotateX.set(-ny * 16);
-    rawRotateY.set(nx * 18);
+    rawRotateX.set(-ny * 12);
+    rawRotateY.set(nx * 14);
   };
 
   const handleLeave = () => {
     setHovered(false);
-    px.set(0);
-    py.set(0);
     gx.set(50);
     gy.set(35);
     rawRotateX.set(0);
@@ -79,7 +69,7 @@ export function HeroTiltCard() {
         onPointerEnter={() => setHovered(true)}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
-        whileTap={{ scale: 0.985 }}
+        whileTap={{ scale: 0.99 }}
         style={{
           rotateX,
           rotateY,
@@ -118,7 +108,7 @@ export function HeroTiltCard() {
           style={{ transform: "translateZ(26px)" }}
         />
 
-        {/* Top card telemetry header */}
+        {/* Top card telemetry header with COLOR / CYAN particle mode toggle */}
         <div
           className="mb-2.5 flex items-center justify-between border-b border-hairline/80 pb-2 font-mono text-[10px] tracking-[0.14em]"
           style={{ transform: "translateZ(18px)" }}
@@ -127,35 +117,53 @@ export function HeroTiltCard() {
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-cyber animate-pulse-soft" />
             OPERATOR_ID
           </span>
-          <span className="text-ink-muted">#{PROFILE.cpHandle}</span>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPortraitMode((prev) => (prev === "color" ? "cyan" : "color"));
+              }}
+              aria-label={`Toggle portrait dot mode (currently ${portraitMode})`}
+              className={`inline-flex items-center gap-1 border px-1.5 py-0.5 text-[9px] tracking-[0.12em] transition-colors ${
+                portraitMode === "cyan"
+                  ? "border-cyan-cyber bg-cyan-cyber/15 text-cyan-cyber"
+                  : "border-hairline bg-void/90 text-ink-muted hover:border-cyan-cyber/60 hover:text-cyan-cyber"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  portraitMode === "cyan" ? "bg-cyan-cyber" : "bg-emerald-cyber"
+                }`}
+              />
+              {portraitMode === "cyan" ? "CYAN" : "COLOR"}
+            </button>
+            <span className="text-ink-muted">#{PROFILE.cpHandle}</span>
+          </div>
         </div>
 
-        {/* Portrait container with Z-depth parallax */}
+        {/* 3D Interactive Particle Portrait container */}
         <div
           className="relative aspect-[4/4.35] overflow-hidden border border-hairline bg-void"
           style={{ transform: "translateZ(12px)" }}
         >
-          <motion.div
-            className="relative h-full w-full scale-[1.06]"
-            style={{
-              x: layerX,
-              y: layerY,
-            }}
-          >
-            <Image
-              src={PROFILE.profileImage}
-              alt={`${PROFILE.fullName} portrait`}
-              fill
-              priority
-              sizes="(max-width: 768px) 90vw, 380px"
-              className="object-cover object-top"
-            />
-          </motion.div>
+          <ParticlePortrait
+            src="/images/profile_without_bg.png"
+            alt={`${PROFILE.fullName} interactive 3D particle portrait`}
+            mode={portraitMode}
+            onModeChange={setPortraitMode}
+            sampleStep={3}
+            repulsionRadius={74}
+            repulsionStrength={3.1}
+            maxTiltDeg={10}
+            depthRange={86}
+          />
 
           {/* Subtle gradient vignette */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/90 via-void/15 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/90 via-void/10 to-transparent"
           />
 
           {/* Subtle RGB holographic edge shimmer on hover */}
@@ -165,7 +173,7 @@ export function HeroTiltCard() {
               hovered ? "opacity-100" : "opacity-0"
             }`}
           >
-            <div className="holo-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-cyan-cyber/18 to-violet-cyber/18 mix-blend-screen" />
+            <div className="holo-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-cyan-cyber/14 to-violet-cyber/14 mix-blend-screen" />
           </div>
 
           {/* Cursor-reactive specular glare */}
@@ -173,7 +181,7 @@ export function HeroTiltCard() {
             aria-hidden
             style={{ background: glareBg }}
             className={`pointer-events-none absolute inset-0 mix-blend-screen transition-opacity duration-300 ${
-              hovered ? "opacity-90" : "opacity-20"
+              hovered ? "opacity-75" : "opacity-15"
             }`}
           />
 
@@ -192,7 +200,7 @@ export function HeroTiltCard() {
 
           {/* Floating bottom identity strip */}
           <div
-            className="absolute right-3 bottom-3 left-3 border border-hairline/90 bg-void/85 px-3 py-2 backdrop-blur-md"
+            className="pointer-events-none absolute right-3 bottom-3 left-3 border border-hairline/90 bg-void/85 px-3 py-2 backdrop-blur-md"
             style={{ transform: "translateZ(30px)" }}
           >
             <div className="flex items-center justify-between gap-2">
